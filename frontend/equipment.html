@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Equipment</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="top-nav container">
+            <h1>Equipment</h1>
+            <a href="index.html" class="btn-back">← Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="form-container">
+            <h2 id="form-title">Add Equipment</h2>
+            <form id="equipment-form">
+                <div class="form-group">
+                    <label>Equipment Name</label>
+                    <input type="text" name="Equipment_Name" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" name="Quantity" required min="1">
+                </div>
+                <div class="form-group">
+                    <label>Condition Status</label>
+                    <select name="Condition_Status" required>
+                        <option value="New">New</option>
+                        <option value="Good">Good</option>
+                        <option value="Needs Repair">Needs Repair</option>
+                        <option value="Out of Service">Out of Service</option>
+                    </select>
+                </div>
+                <button type="submit">Add Equipment</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Equipment ID</th>
+                        <th>Name</th>
+                        <th>Quantity</th>
+                        <th>Condition</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="equipment-table-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const ENDPOINT = '/equipment';
+
+        async function loadData() {
+            const tbody = document.getElementById('equipment-table-body');
+            tbody.innerHTML = '<tr><td colspan="5">Loading...</td></tr>';
+            try {
+                const data = await apiRequest(ENDPOINT);
+                tbody.innerHTML = '';
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${item.EQUIPMENT_ID || item.Equipment_ID}</td>
+                        <td>${item.EQUIPMENT_NAME || item.Equipment_Name}</td>
+                        <td>${item.QUANTITY || item.Quantity}</td>
+                        <td>${item.CONDITION_STATUS || item.Condition_Status}</td>
+                        <td>
+                            <button class="btn-small" onclick='editRecord(${JSON.stringify(item)})'>Edit</button>
+                            <button class="btn-small btn-danger" onclick="deleteRecord('${ENDPOINT}', ${item.EQUIPMENT_ID || item.Equipment_ID}, loadData)">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="5">Failed to load data</td></tr>`;
+            }
+        }
+
+        function editRecord(data) {
+            populateForm('equipment-form', data);
+            window.scrollTo(0, 0);
+        }
+
+        document.getElementById('equipment-form').addEventListener('submit', (e) => {
+            const form = e.target;
+            const isUpdate = form.hasAttribute('data-edit-id');
+            const id = form.getAttribute('data-edit-id');
+
+            handleFormSubmit(e, ENDPOINT, (formElem) => ({
+                Equipment_Name: formElem.Equipment_Name.value,
+                Quantity: formElem.Quantity.value,
+                Condition_Status: formElem.Condition_Status.value
+            }), loadData, isUpdate, id);
+        });
+
+        loadData();
+    </script>
+</body>
+
+</html>

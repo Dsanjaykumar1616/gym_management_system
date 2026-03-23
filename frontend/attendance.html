@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Attendance</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="top-nav container">
+            <h1>Attendance</h1>
+            <a href="index.html" class="btn-back">← Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="form-container">
+            <h2 id="form-title">Log Attendance</h2>
+            <form id="attendance-form">
+                <div class="form-group">
+                    <label>Member ID</label>
+                    <input type="number" name="Member_ID" required>
+                </div>
+                <div class="form-group">
+                    <label>Attendance Date</label>
+                    <input type="date" name="Attendance_Date" required>
+                </div>
+                <div class="form-group">
+                    <label>Check-In Time</label>
+                    <input type="time" name="Check_In_Time" required>
+                </div>
+                <button type="submit">Log Attendance</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Attendance ID</th>
+                        <th>Member ID</th>
+                        <th>Date</th>
+                        <th>Check-In Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="attendance-table-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const ENDPOINT = '/attendance';
+
+        async function loadData() {
+            const tbody = document.getElementById('attendance-table-body');
+            tbody.innerHTML = '<tr><td colspan="5">Loading...</td></tr>';
+            try {
+                const data = await apiRequest(ENDPOINT);
+                tbody.innerHTML = '';
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    const attendDate = new Date(item.ATTENDANCE_DATE || item.Attendance_Date).toLocaleDateString();
+                    tr.innerHTML = `
+                        <td>${item.ATTENDANCE_ID || item.Attendance_ID}</td>
+                        <td>${item.MEMBER_ID || item.Member_ID}</td>
+                        <td>${attendDate}</td>
+                        <td>${item.CHECK_IN_TIME || item.Check_In_Time}</td>
+                        <td>
+                            <button class="btn-small" onclick='editRecord(${JSON.stringify(item)})'>Edit</button>
+                            <button class="btn-small btn-danger" onclick="deleteRecord('${ENDPOINT}', ${item.ATTENDANCE_ID || item.Attendance_ID}, loadData)">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="5">Failed to load data</td></tr>`;
+            }
+        }
+
+        function editRecord(data) {
+            populateForm('attendance-form', data);
+            window.scrollTo(0, 0);
+        }
+
+        document.getElementById('attendance-form').addEventListener('submit', (e) => {
+            const form = e.target;
+            const isUpdate = form.hasAttribute('data-edit-id');
+            const id = form.getAttribute('data-edit-id');
+
+            handleFormSubmit(e, ENDPOINT, (formElem) => ({
+                Member_ID: formElem.Member_ID.value,
+                Attendance_Date: formElem.Attendance_Date.value,
+                Check_In_Time: formElem.Check_In_Time.value
+            }), loadData, isUpdate, id);
+        });
+
+        loadData();
+    </script>
+</body>
+
+</html>

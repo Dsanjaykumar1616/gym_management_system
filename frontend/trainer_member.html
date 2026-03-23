@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainer Assignments</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="top-nav container">
+            <h1>Trainer Assignments</h1>
+            <a href="index.html" class="btn-back">← Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="form-container">
+            <h2 id="form-title">Assign Trainer to Member</h2>
+            <form id="assignment-form">
+                <div class="form-group">
+                    <label>Trainer ID</label>
+                    <input type="number" name="Trainer_ID" required>
+                </div>
+                <div class="form-group">
+                    <label>Member ID</label>
+                    <input type="number" name="Member_ID" required>
+                </div>
+                <div class="form-group">
+                    <label>Assigned Date</label>
+                    <input type="date" name="Assigned_Date" required>
+                </div>
+                <button type="submit">Add Assignment</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Trainer ID</th>
+                        <th>Member ID</th>
+                        <th>Assigned Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="assignment-table-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const ENDPOINT = '/trainer_members';
+
+        async function loadData() {
+            const tbody = document.getElementById('assignment-table-body');
+            tbody.innerHTML = '<tr><td colspan="4">Loading...</td></tr>';
+            try {
+                const data = await apiRequest(ENDPOINT);
+                tbody.innerHTML = '';
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    const assignedDate = new Date(item.ASSIGNED_DATE || item.Assigned_Date).toLocaleDateString();
+                    tr.innerHTML = `
+                        <td>${item.TRAINER_ID || item.Trainer_ID}</td>
+                        <td>${item.MEMBER_ID || item.Member_ID}</td>
+                        <td>${assignedDate}</td>
+                        <td>
+                            <button class="btn-small" onclick='editRecord(${JSON.stringify(item)})'>Edit</button>
+                            <button class="btn-small btn-danger" onclick="deleteRecord('${ENDPOINT}', '${item.TRAINER_ID || item.Trainer_ID}/${item.MEMBER_ID || item.Member_ID}', loadData)">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="4">Failed to load data</td></tr>`;
+            }
+        }
+
+        async function deleteAssignment(trainerId, memberId) {
+            if (confirm('Are you sure you want to delete this assignment?')) {
+                try {
+                    await apiRequest(`${ENDPOINT}/${trainerId}/${memberId}`, 'DELETE');
+                    alert('Assignment deleted successfully');
+                    await loadData();
+                } catch (error) { }
+            }
+        }
+
+        document.getElementById('assignment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                Trainer_ID: form.Trainer_ID.value,
+                Member_ID: form.Member_ID.value,
+                Assigned_Date: form.Assigned_Date.value
+            };
+
+            try {
+                // Insert only, updates logic for composite key is trickier and rarely needed here for assignment date,
+                // but standard handleFormSubmit can be adapted if edit was fully supported
+                await apiRequest(ENDPOINT, 'POST', data);
+                alert('Assignment added successfully!');
+                form.reset();
+                await loadData();
+            } catch (error) { }
+        });
+
+        loadData();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Payments</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="top-nav container">
+            <h1>Payments</h1>
+            <a href="index.html" class="btn-back">← Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="form-container">
+            <h2 id="form-title">Record Payment</h2>
+            <form id="payment-form">
+                <div class="form-group">
+                    <label>Member ID</label>
+                    <input type="number" name="Member_ID" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Date</label>
+                    <input type="date" name="Payment_Date" required>
+                </div>
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" step="0.01" name="Amount" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Mode</label>
+                    <select name="Payment_Mode" required>
+                        <option value="Cash">Cash</option>
+                        <option value="Card">Card</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                    </select>
+                </div>
+                <button type="submit">Record Payment</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Payment ID</th>
+                        <th>Member ID</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Mode</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="payment-table-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const ENDPOINT = '/payments';
+
+        async function loadData() {
+            const tbody = document.getElementById('payment-table-body');
+            tbody.innerHTML = '<tr><td colspan="6">Loading...</td></tr>';
+            try {
+                const data = await apiRequest(ENDPOINT);
+                tbody.innerHTML = '';
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    const paymentDate = new Date(item.PAYMENT_DATE || item.Payment_Date).toLocaleDateString();
+                    tr.innerHTML = `
+                        <td>${item.PAYMENT_ID || item.Payment_ID}</td>
+                        <td>${item.MEMBER_ID || item.Member_ID}</td>
+                        <td>${paymentDate}</td>
+                        <td>${item.AMOUNT || item.Amount}</td>
+                        <td>${item.PAYMENT_MODE || item.Payment_Mode}</td>
+                        <td>
+                            <button class="btn-small" onclick='editRecord(${JSON.stringify(item)})'>Edit</button>
+                            <button class="btn-small btn-danger" onclick="deleteRecord('${ENDPOINT}', ${item.PAYMENT_ID || item.Payment_ID}, loadData)">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="6">Failed to load data</td></tr>`;
+            }
+        }
+
+        function editRecord(data) {
+            populateForm('payment-form', data);
+            window.scrollTo(0, 0);
+        }
+
+        document.getElementById('payment-form').addEventListener('submit', (e) => {
+            const form = e.target;
+            const isUpdate = form.hasAttribute('data-edit-id');
+            const id = form.getAttribute('data-edit-id');
+
+            handleFormSubmit(e, ENDPOINT, (formElem) => ({
+                Member_ID: formElem.Member_ID.value,
+                Payment_Date: formElem.Payment_Date.value,
+                Amount: formElem.Amount.value,
+                Payment_Mode: formElem.Payment_Mode.value
+            }), loadData, isUpdate, id);
+        });
+
+        loadData();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Workout Plans</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="top-nav container">
+            <h1>Workout Plans</h1>
+            <a href="index.html" class="btn-back">← Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="form-container">
+            <h2 id="form-title">Create Workout Plan</h2>
+            <form id="workout-form">
+                <div class="form-group">
+                    <label>Member ID</label>
+                    <input type="number" name="Member_ID" required>
+                </div>
+                <div class="form-group">
+                    <label>Trainer ID (Optional)</label>
+                    <input type="number" name="Trainer_ID">
+                </div>
+                <div class="form-group">
+                    <label>Workout Type</label>
+                    <input type="text" name="Workout_Type" required>
+                </div>
+                <div class="form-group">
+                    <label>Duration (Minutes)</label>
+                    <input type="number" name="Duration" required>
+                </div>
+                <div class="form-group">
+                    <label>Schedule (e.g., Mon-Wed-Fri)</label>
+                    <input type="text" name="Schedule" required>
+                </div>
+                <button type="submit">Add Plan</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Workout ID</th>
+                        <th>Member ID</th>
+                        <th>Trainer ID</th>
+                        <th>Type</th>
+                        <th>Duration</th>
+                        <th>Schedule</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="workout-table-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const ENDPOINT = '/workout_plans';
+
+        async function loadData() {
+            const tbody = document.getElementById('workout-table-body');
+            tbody.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
+            try {
+                const data = await apiRequest(ENDPOINT);
+                tbody.innerHTML = '';
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${item.WORKOUT_ID || item.Workout_ID}</td>
+                        <td>${item.MEMBER_ID || item.Member_ID}</td>
+                        <td>${item.TRAINER_ID || item.Trainer_ID || 'None'}</td>
+                        <td>${item.WORKOUT_TYPE || item.Workout_Type}</td>
+                        <td>${item.DURATION || item.Duration} min</td>
+                        <td>${item.SCHEDULE || item.Schedule}</td>
+                        <td>
+                            <button class="btn-small" onclick='editRecord(${JSON.stringify(item)})'>Edit</button>
+                            <button class="btn-small btn-danger" onclick="deleteRecord('${ENDPOINT}', ${item.WORKOUT_ID || item.Workout_ID}, loadData)">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="7">Failed to load data</td></tr>`;
+            }
+        }
+
+        function editRecord(data) {
+            populateForm('workout-form', data);
+            window.scrollTo(0, 0);
+        }
+
+        document.getElementById('workout-form').addEventListener('submit', (e) => {
+            const form = e.target;
+            const isUpdate = form.hasAttribute('data-edit-id');
+            const id = form.getAttribute('data-edit-id');
+
+            handleFormSubmit(e, ENDPOINT, (formElem) => ({
+                Member_ID: formElem.Member_ID.value,
+                Trainer_ID: formElem.Trainer_ID.value || null,
+                Workout_Type: formElem.Workout_Type.value,
+                Duration: formElem.Duration.value,
+                Schedule: formElem.Schedule.value
+            }), loadData, isUpdate, id);
+        });
+
+        loadData();
+    </script>
+</body>
+
+</html>

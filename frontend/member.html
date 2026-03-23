@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Members</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="top-nav container">
+            <h1>Members</h1>
+            <a href="index.html" class="btn-back">← Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="form-container">
+            <h2 id="form-title">Add New Member</h2>
+            <form id="member-form">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" name="Name" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" name="Phone_No" required>
+                </div>
+                <div class="form-group">
+                    <label>Join Date</label>
+                    <input type="date" name="Join_Date" required>
+                </div>
+                <div class="form-group">
+                    <label>Membership Status</label>
+                    <select name="Membership_Status" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="Expired">Expired</option>
+                    </select>
+                </div>
+                <button type="submit">Add Member</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Join Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="member-table-body">
+                    <!-- Data will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const ENDPOINT = '/members';
+
+        async function loadData() {
+            const tbody = document.getElementById('member-table-body');
+            tbody.innerHTML = '<tr><td colspan="6">Loading...</td></tr>';
+            try {
+                const data = await apiRequest(ENDPOINT);
+                tbody.innerHTML = '';
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    const joinDate = new Date(item.JOIN_DATE || item.Join_Date).toLocaleDateString();
+                    tr.innerHTML = `
+                        <td>${item.MEMBER_ID || item.Member_ID}</td>
+                        <td>${item.NAME || item.Name}</td>
+                        <td>${item.PHONE_NO || item.Phone_No}</td>
+                        <td>${joinDate}</td>
+                        <td>${item.MEMBERSHIP_STATUS || item.Membership_Status}</td>
+                        <td>
+                            <button class="btn-small" onclick='editRecord(${JSON.stringify(item)})'>Edit</button>
+                            <button class="btn-small btn-danger" onclick="deleteRecord('${ENDPOINT}', ${item.MEMBER_ID || item.Member_ID}, loadData)">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="6">Failed to load data</td></tr>`;
+            }
+        }
+
+        function editRecord(data) {
+            populateForm('member-form', data);
+            window.scrollTo(0, 0);
+        }
+
+        document.getElementById('member-form').addEventListener('submit', (e) => {
+            const form = e.target;
+            const isUpdate = form.hasAttribute('data-edit-id');
+            const id = form.getAttribute('data-edit-id');
+
+            handleFormSubmit(e, ENDPOINT, (formElem) => ({
+                Name: formElem.Name.value,
+                Phone_No: formElem.Phone_No.value,
+                Join_Date: formElem.Join_Date.value,
+                Membership_Status: formElem.Membership_Status.value
+            }), loadData, isUpdate, id);
+        });
+
+        // Initial Load
+        loadData();
+    </script>
+</body>
+
+</html>

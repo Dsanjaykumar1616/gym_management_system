@@ -1,0 +1,208 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;800&display=swap');
+
+:root {
+    /* High-Energy Gym Palette */
+    --bg-base: #0f1115;
+    /* Deep Charcoal */
+    --bg-surface: #1a1d23;
+    /* Dark Lighter Grey */
+
+    --text-primary: #ffffff;
+    --text-secondary: #94a3b8;
+
+    /* Electric Fitness Colors */
+    --accent-primary: #dfff4f;
+    /* Electric Lime */
+    --accent-secondary: #22c55e;
+    --accent-gradient: linear-gradient(135deg, #dfff4f 0%, #22c55e 100%);
+
+    --border-soft: #2d333f;
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --hover-shadow: 0 15px 40px rgba(223, 255, 79, 0.15);
+
+    --success: #22c55e;
+    --danger: #ff4757;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background: var(--bg-base);
+    color: var(--text-primary);
+    background-image: linear-gradient(rgba(15, 17, 21, 0.9), rgba(15, 17, 21, 0.9)),
+        url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80');
+    background-size: cover;
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+/* HEADER */
+header {
+    background: rgba(26, 29, 35, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1rem 0;
+    border-bottom: 2px solid var(--accent-primary);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    letter-spacing: 2px;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* CARDS - "Strong" Industrial Look */
+.nav-card {
+    background: var(--bg-surface);
+    padding: 40px 20px;
+    border-radius: 12px;
+    text-align: center;
+    text-decoration: none;
+    color: white;
+    border-left: 5px solid var(--accent-primary);
+    transition: all 0.3s ease;
+    box-shadow: var(--card-shadow);
+}
+
+.nav-card::before {
+    content: "STRONGER";
+    position: absolute;
+    bottom: -10px;
+    right: -10px;
+    font-family: 'Bebas Neue';
+    font-size: 4rem;
+    color: rgba(223, 255, 79, 0.03);
+    z-index: 1;
+}
+
+.nav-card:hover {
+    transform: scale(1.03);
+    background: var(--accent-gradient);
+    border-left: 5px solid white;
+}
+
+.nav-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 2;
+}
+
+.nav-card p {
+    color: var(--text-secondary);
+    font-weight: 500;
+    position: relative;
+    z-index: 2;
+}
+
+.nav-card:hover h3,
+.nav-card:hover p {
+    color: #000;
+}
+
+/* FORMS & CONTAINERS */
+.form-container,
+.table-container {
+    background: var(--bg-surface);
+    padding: 30px;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--card-shadow);
+}
+
+h2#form-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--accent-primary);
+    margin-bottom: 25px;
+}
+
+label {
+    color: var(--accent-primary);
+    font-weight: 800;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+input,
+select {
+    background: #0f1115;
+    border: 1px solid var(--border-soft);
+    color: white;
+    padding: 12px;
+    border-radius: 4px;
+}
+
+input:focus {
+    border-color: var(--accent-primary);
+    outline: none;
+    box-shadow: 0 0 10px rgba(223, 255, 79, 0.2);
+}
+
+/* BUTTONS */
+button[type="submit"] {
+    background: var(--accent-gradient);
+    color: #000;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    padding: 15px;
+    transition: 0.2s;
+}
+
+button[type="submit"]:hover {
+    filter: brightness(1.2);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(223, 255, 79, 0.4);
+}
+
+/* TABLE STYLING */
+table {
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+
+th {
+    color: var(--text-secondary);
+    font-family: 'Bebas Neue';
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+}
+
+tbody tr {
+    background: #252a33;
+    transition: 0.3s;
+}
+
+tbody tr:hover {
+    background: #2d333f;
+    border-left: 4px solid var(--accent-primary);
+}
+
+td {
+    padding: 15px;
+    font-weight: 600;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--accent-primary);
+    border-radius: 10px;
+}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Phones</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="top-nav container">
+            <h1>Member Phones</h1>
+            <a href="index.html" class="btn-back">← Back to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="form-container">
+            <h2 id="form-title">Add Member Phone</h2>
+            <form id="phone-form">
+                <div class="form-group">
+                    <label>Member ID</label>
+                    <input type="number" name="Member_ID" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" name="Phone_Number" required>
+                </div>
+                <button type="submit">Add Phone</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Member ID</th>
+                        <th>Phone Number</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="phone-table-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const ENDPOINT = '/member_phones';
+
+        async function loadData() {
+            const tbody = document.getElementById('phone-table-body');
+            tbody.innerHTML = '<tr><td colspan="3">Loading...</td></tr>';
+            try {
+                const data = await apiRequest(ENDPOINT);
+                tbody.innerHTML = '';
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${item.MEMBER_ID || item.Member_ID}</td>
+                        <td>${item.PHONE_NUMBER || item.Phone_Number}</td>
+                        <td>
+                            <button class="btn-small" onclick='editRecord(${JSON.stringify({
+                        Member_ID: item.MEMBER_ID || item.Member_ID,
+                        Phone_Number: item.PHONE_NUMBER || item.Phone_Number,
+                        old_phone: item.PHONE_NUMBER || item.Phone_Number
+                    })})'>Edit</button>
+                            <button class="btn-small btn-danger" onclick="deleteRecord('${ENDPOINT}', '${item.MEMBER_ID || item.Member_ID}/${item.PHONE_NUMBER || item.Phone_Number}', loadData)">Delete</button>
+                        </td>`;
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="3">Failed to load data</td></tr>`;
+            }
+        }
+
+        async function deletePhone(memberId, phone) {
+            if (confirm('Are you sure you want to delete this phone record?')) {
+                try {
+                    await apiRequest(`${ENDPOINT}/${memberId}/${phone}`, 'DELETE');
+                    alert('Phone record deleted successfully');
+                    await loadData();
+                } catch (error) { }
+            }
+        }
+
+        document.getElementById('phone-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                Member_ID: form.Member_ID.value,
+                Phone_Number: form.Phone_Number.value
+            };
+
+            try {
+                await apiRequest(ENDPOINT, 'POST', data);
+                alert('Phone recorded successfully!');
+                form.reset();
+                await loadData();
+            } catch (error) { }
+        });
+
+        loadData();
+    </script>
+</body>
+
+</html>
